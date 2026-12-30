@@ -9,11 +9,11 @@ npm run build
 # navigate into the build output directory
 cd dist
 
-git init
+git init -b main
 git add -A
 git commit -m 'deploy'
 
 # if you are deploying to https://<USERNAME>.github.io/<REPO>
-git push -f git@github.com:digitaltolkien/vue-wordle.git master:gh-pages
+git push -f git@github.com:jtauber/gnt-wordle.git main:gh-pages
 
 cd -

@@ -5,7 +5,8 @@ export function getDayNumber() {
   const start = new Date(2022, 0, 0)
   const diff = Number(now) - Number(start)
   let day = Math.floor(diff / (1000 * 60 * 60 * 24))
-  while (day > answers.length) {
+  // day is an index into answers, so it must stay below its length
+  while (day >= answers.length) {
     day -= answers.length
   }
   return day

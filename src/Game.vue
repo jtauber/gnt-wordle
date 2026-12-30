@@ -42,6 +42,17 @@ onUnmounted(() => {
   window.removeEventListener('keyup', onKeyup)
 })
 
+// The two forms of sigma count as one letter: either key can be used, and the
+// tile shows whichever form belongs in that position.
+const plain = (letter: string) => (letter === 'ς' ? 'σ' : letter)
+
+function setLetterState(letter: string, state: LetterState) {
+  const letters = plain(letter) === 'σ' ? ['σ', 'ς'] : [letter]
+  for (const l of letters) {
+    letterStates[l] = state
+  }
+}
+
 function onKey(key: string) {
   if (!allowInput) return
   if (/^[ςερτυθιοπασδφγηξκλζχψωβνμ]$/.test(key)) {
@@ -54,12 +65,12 @@ function onKey(key: string) {
 }
 
 function fillTile(letter: string) {
-  for (const tile of currentRow) {
-    if (!tile.letter) {
-      tile.letter = letter
-      break
-    }
+  const i = currentRow.findIndex((tile) => !tile.letter)
+  if (i === -1) return
+  if (plain(letter) === 'σ') {
+    letter = i === currentRow.length - 1 ? 'ς' : 'σ'
   }
+  currentRow[i].letter = letter
 }
 
 function clearTile() {
@@ -80,21 +91,22 @@ function completeRow() {
       return
     }
 
-    const answerLetters: (string | null)[] = answer.split('')
+    const answerLetters: (string | null)[] = answer.split('').map(plain)
     // first pass: mark correct ones
     currentRow.forEach((tile, i) => {
-      if (answerLetters[i] === tile.letter) {
-        tile.state = letterStates[tile.letter] = LetterState.CORRECT
+      if (answerLetters[i] === plain(tile.letter)) {
+        tile.state = LetterState.CORRECT
+        setLetterState(tile.letter, LetterState.CORRECT)
         answerLetters[i] = null
       }
     })
     // second pass: mark the present
     currentRow.forEach((tile) => {
-      if (!tile.state && answerLetters.includes(tile.letter)) {
+      if (!tile.state && answerLetters.includes(plain(tile.letter))) {
         tile.state = LetterState.PRESENT
-        answerLetters[answerLetters.indexOf(tile.letter)] = null
+        answerLetters[answerLetters.indexOf(plain(tile.letter))] = null
         if (!letterStates[tile.letter]) {
-          letterStates[tile.letter] = LetterState.PRESENT
+          setLetterState(tile.letter, LetterState.PRESENT)
         }
       }
     })
@@ -103,7 +115,7 @@ function completeRow() {
       if (!tile.state) {
         tile.state = LetterState.ABSENT
         if (!letterStates[tile.letter]) {
-          letterStates[tile.letter] = LetterState.ABSENT
+          setLetterState(tile.letter, LetterState.ABSENT)
         }
       }
     })
